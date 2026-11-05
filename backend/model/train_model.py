@@ -13,7 +13,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
-from features import CATEGORIES, FEATURES, RANGES, validate_student
+from features import CATEGORIES, FEATURES, RANGES, TARGETS, validate_student
 
 MODEL_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA = MODEL_DIR.parents[1] / 'data' / 'student-por.csv'
@@ -21,7 +21,7 @@ DEFAULT_DATA = MODEL_DIR.parents[1] / 'data' / 'student-por.csv'
 
 def train_and_save(data_path=DEFAULT_DATA, output_path=MODEL_DIR / 'student_model.pkl'):
     data = pd.read_csv(data_path, sep=';')
-    missing = set(FEATURES + ['G3']) - set(data.columns)
+    missing = set(FEATURES + TARGETS) - set(data.columns)
     if missing:
         raise ValueError(f'Dataset is missing columns: {sorted(missing)}')
     if len(data) < 10:
@@ -30,9 +30,11 @@ def train_and_save(data_path=DEFAULT_DATA, output_path=MODEL_DIR / 'student_mode
         errors = validate_student(row)
         if errors:
             raise ValueError(f'Invalid training row {index + 1}: {errors}')
-    target = pd.to_numeric(data['G3'], errors='coerce')
-    if target.isna().any() or not target.between(0, 20).all() or not (target % 1 == 0).all():
-        raise ValueError('G3 must contain whole-number grades from 0 to 20.')
+    target = data[TARGETS].apply(pd.to_numeric, errors='coerce')
+    for name in TARGETS:
+        grades = target[name]
+        if grades.isna().any() or not grades.between(0, 20).all() or not (grades % 1 == 0).all():
+            raise ValueError(f'{name} must contain whole-number grades from 0 to 20.')
     pipeline = Pipeline([
         ('preprocessor', ColumnTransformer([
             ('categorical', OneHotEncoder(handle_unknown='ignore'), list(CATEGORIES)),
@@ -42,15 +44,19 @@ def train_and_save(data_path=DEFAULT_DATA, output_path=MODEL_DIR / 'student_mode
     ])
     x_train, x_test, y_train, y_test = train_test_split(data[FEATURES], target, test_size=0.2, random_state=42)
     pipeline.fit(x_train, y_train)
+    pipeline.grade_targets_ = TARGETS.copy()
     predictions = pipeline.predict(x_test)
     report = {
         'model': 'RandomForestRegressor', 'dataset': Path(data_path).name,
-        'features': FEATURES, 'excluded_grades': ['G1', 'G2'], 'target': 'G3',
+        'features': FEATURES, 'excluded_input_grades': TARGETS, 'targets': TARGETS,
         'train_rows': len(x_train), 'test_rows': len(x_test), 'random_state': 42,
         'sklearn_version': sklearn.__version__,
-        'metrics': {'mae': float(mean_absolute_error(y_test, predictions)),
-                    'rmse': float(mean_squared_error(y_test, predictions) ** 0.5),
-                    'r2': float(r2_score(y_test, predictions))},
+        'metrics': {name: {
+            'mae': float(mean_absolute_error(y_test[name], predictions[:, index])),
+            'rmse': float(mean_squared_error(y_test[name], predictions[:, index]) ** 0.5),
+            'r2': float(r2_score(y_test[name], predictions[:, index])),
+        } for index, name in enumerate(TARGETS)},
+        'evaluation': 'Held-out 20% test set; saved model fitted on training set only.',
     }
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)

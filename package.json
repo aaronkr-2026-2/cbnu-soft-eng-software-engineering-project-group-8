@@ -13,6 +13,7 @@
                     "train:model": "node backend/python-runner.mjs backend/model/train_model.py",
                     "test:prediction": "node backend/python-runner.mjs -m unittest discover -s backend/app -p test_api.py",
                     "test:prediction-client": "node --test frontend/prediction-api.test.js",
+                    "test:grade-goal": "node --test frontend/grade-calculator.test.js",
                     "dev:planner": "node --env-file-if-exists=.env --watch backend/planner/server.mjs",
                     "test:planner": "node --test backend/planner/server.test.mjs",
                     "test:auth":  "node --test backend/auth/server.test.mjs"

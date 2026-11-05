@@ -1,4 +1,4 @@
-export async function predictGrade(student, signal) {
+export async function predictGrades(student, signal) {
   const baseUrl = (import.meta.env?.VITE_API_BASE_URL || "/api/prediction").replace(/\/$/, "");
   let response;
   try {
@@ -19,9 +19,14 @@ export async function predictGrade(student, signal) {
     const details = data?.errors ? Object.entries(data.errors).map(([field, message]) => `${field}: ${message}`).join(" ") : "";
     throw new Error(`${data?.message || "Prediction failed"} (HTTP ${response.status}). ${details}`.trim());
   }
-  const grade = data?.predicted_grade;
-  if (typeof grade !== "number" || !Number.isFinite(grade) || grade < 0 || grade > 20) {
-    throw new Error("Invalid predicted grade: expected a number from 0–20.");
+  const grades = data?.predicted_grades;
+  if (!grades || !['G1', 'G2', 'G3'].every(name => typeof grades[name] === 'number' && Number.isFinite(grades[name]) && grades[name] >= 0 && grades[name] <= 20)) {
+    throw new Error("Invalid predicted grades: expected G1, G2 and G3 numbers from 0–20.");
   }
-  return grade;
+  return grades;
+}
+
+// Existing final-grade callers can continue to request G3 only.
+export async function predictGrade(student, signal) {
+  return (await predictGrades(student, signal)).G3;
 }

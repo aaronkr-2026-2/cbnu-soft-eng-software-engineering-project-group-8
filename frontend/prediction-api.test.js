@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { predictGrade } from "./prediction-api.js";
+import { predictGrade, predictGrades } from "./prediction-api.js";
 
 function mockFetch(t, implementation) {
   const original = globalThis.fetch;
@@ -18,9 +18,10 @@ test("sends student fields unchanged and accepts both grade boundaries", async t
       assert.equal(options.headers["Content-Type"], "application/json");
       assert.equal(options.signal, signal);
       assert.deepEqual(JSON.parse(options.body), student);
-      return Response.json({ predicted_grade: grade });
+      return Response.json({ predicted_grades: { G1: grade, G2: grade, G3: grade } });
     });
     assert.equal(await predictGrade(student, signal), grade);
+    assert.deepEqual(await predictGrades(student, signal), { G1: grade, G2: grade, G3: grade });
   }
 });
 
@@ -28,7 +29,7 @@ test("rejects missing, string, null and out-of-range predictions", async t => {
   const original = globalThis.fetch;
   t.after(() => { globalThis.fetch = original; });
   for (const grade of [undefined, null, "12", -1, 21]) {
-    globalThis.fetch = async () => Response.json({ predicted_grade: grade });
+    globalThis.fetch = async () => Response.json({ predicted_grades: { G1: grade, G2: grade, G3: grade } });
     await assert.rejects(predictGrade({}, new AbortController().signal), /0–20/);
   }
 });
@@ -67,4 +68,12 @@ test("displays backend validation and missing-model messages", async t => {
 test("handles network failures when no abort signal is provided", async t => {
   mockFetch(t, async () => { throw new TypeError('fetch failed'); });
   await assert.rejects(predictGrade({}), /Flask API/);
+});
+
+
+test("rejects partial results even when final grade is valid", async t => {
+  mockFetch(t, async () => Response.json({ predicted_grades: { G1: 12, G3: 14 }, predicted_grade: 14 }));
+  await assert.rejects(predictGrades({}), /expected G1, G2 and G3/);
+  globalThis.fetch = async () => Response.json({ predicted_grades: { G1: 12, G2: 21, G3: 14 } });
+  await assert.rejects(predictGrades({}), /expected G1, G2 and G3/);
 });

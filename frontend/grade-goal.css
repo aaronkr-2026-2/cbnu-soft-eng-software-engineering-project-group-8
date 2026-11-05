@@ -1,0 +1,54 @@
+.grade-main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px 36px 72px; }
+.grade-hero { display: grid; grid-template-columns: 1.8fr 1fr; align-items: center; gap: 32px; padding: 42px; margin-bottom: 32px; border-radius: 24px; background: var(--sage); }
+.grade-hero h1 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.25; letter-spacing: -1px; margin: 22px 0 16px; }
+.grade-hero h1 span { color: var(--accent-ink); }
+.grade-hero p { max-width: 580px; font-size: 14px; line-height: 1.9; }
+.grade-hero-symbol { display: grid; justify-items: center; padding: 25px; border: 1px solid var(--primary); border-radius: 80px 80px 20px 20px; background: var(--secondary-soft); }
+.grade-hero-symbol strong { font-size: 86px; line-height: 1.4; font-family: Georgia, serif; color: var(--primary); }
+.grade-hero-symbol span { font-size: 10px; text-align: center; letter-spacing: 1px; }
+.grade-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.grade-input-card, .grade-result-card, .grade-explainer { border: 1px solid var(--border); border-radius: 20px; padding: 26px; background: var(--surface); }
+.grade-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.grade-page h2 { margin: 12px 0; font-size: 23px; line-height: 1.4; overflow-wrap: anywhere; }
+.grade-page button, .grade-page input, .grade-page select { font-family: inherit; }
+.grade-page button { cursor: pointer; }
+.grade-page button:disabled { cursor: not-allowed; opacity: .5; }
+.grade-hint { font-size: 11px; line-height: 1.8; color: var(--muted); }
+.grade-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0 10px; }
+.grade-page label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+.grade-page input, .grade-page select { width: 100%; min-width: 0; min-height: 44px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13px; }
+.grade-page :is(input, select, summary):focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+.grade-assessments { display: grid; gap: 15px; margin-top: 24px; }
+.grade-row { min-width: 0; padding: 16px; margin: 0; border: 1px solid var(--border); border-radius: 12px; }
+.grade-row legend { font-size: 10px; padding: 0 6px; color: var(--muted); }
+.grade-row-fields { display: grid; grid-template-columns: minmax(100px, 1.5fr) minmax(70px, .8fr) minmax(95px, 1fr); gap: 12px; }
+.grade-remove { grid-column: 1 / -1; justify-self: end; padding: 6px 2px; border: 0; background: transparent; color: var(--danger); font-size: 11px; }
+.grade-text-button { border: 0; color: var(--accent-ink); background: transparent; font-size: 11px; min-height: 44px; }
+.grade-input-footer { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; margin-top: 20px; font-size: 11px; }
+.grade-add { border: 1px solid var(--border); padding: 13px 16px; border-radius: 9px; background: var(--secondary); color: var(--ink); font-weight: 600; }
+.grade-generate { width: 100%; min-height: 48px; padding: 14px 20px; margin-top: 16px; border: 0; border-radius: 12px; background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 700; }
+.grade-generate:hover { background: var(--accent-ink); }
+.grade-page button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+.grade-goal-summary { padding: 14px; border-radius: 10px; background: var(--secondary-soft); font-size: 12px; line-height: 1.8; }
+.grade-weight-error { padding: 12px; border: 1px solid var(--danger); border-radius: 10px; color: var(--danger); font-size: 13px; line-height: 1.7; }
+.grade-error-dialog { width: min(520px, calc(100% - 32px)); max-height: 85dvh; overflow-y: auto; margin: auto; padding: 28px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px #0004; }
+.grade-error-dialog::backdrop { background: #182c25aa; }
+.grade-error-dialog p, .grade-error-dialog li { font-size: 14px; line-height: 1.8; }
+.grade-error-dialog ul { padding-left: 20px; color: var(--danger); }
+.grade-result-card { background: var(--ink); color: var(--surface); }
+.grade-result-card .section-label { color: var(--secondary); }
+.grade-big-number { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; font-size: clamp(36px, 4vw, 52px); font-weight: 700; margin: 22px 0; color: var(--secondary-soft); }
+.grade-big-number small { font-size: 14px; font-weight: 400; }
+.grade-result-card p { font-size: 13px; line-height: 1.9; }
+.grade-result-card .grade-result-note { font-size: 11px; color: var(--secondary); }
+.grade-breakdown { margin: 24px 0 16px; display: grid; gap: 16px; }
+.grade-breakdown > div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; border-top: 1px solid var(--primary); padding-top: 14px; font-size: 12px; }
+.grade-breakdown dd { margin: 0; font-weight: 600; }
+.grade-errors { padding-left: 18px; font-size: 12px; line-height: 1.9; color: var(--secondary-soft); }
+.grade-explainer { margin-top: 18px; background: var(--secondary-soft); }
+.grade-explainer h3 { margin: 0 0 12px; font-size: 17px; }
+.grade-explainer p { font-size: 12px; line-height: 1.9; color: var(--muted); }
+.grade-explainer summary { cursor: pointer; font-size: 12px; padding: 10px 0; font-weight: 600; }
+.grade-explainer .home-button { margin-top: 16px; font-size: 12px; }
+@media (max-width: 1000px) { .grade-main { padding: 24px; } .grade-layout { grid-template-columns: 1fr; } .grade-results { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; } .grade-explainer { margin-top: 0; } }
+@media (max-width: 650px) { .grade-main { padding: 16px 16px 40px; } .grade-hero { grid-template-columns: 1fr; padding: 28px 24px; } .grade-hero-symbol { display: none; } .grade-results { grid-template-columns: 1fr; } .grade-input-card, .grade-result-card, .grade-explainer { padding: 20px; } .grade-row-fields { grid-template-columns: 1fr 1fr; } .grade-name-field { grid-column: 1 / -1; } .grade-settings { gap: 10px; } }

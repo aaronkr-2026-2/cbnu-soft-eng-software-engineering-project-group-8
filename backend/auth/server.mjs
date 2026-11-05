@@ -70,8 +70,9 @@ export function createAuthServer() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.AUTH_PORT || 3001);
+  const port = Number(process.env.PORT || process.env.AUTH_PORT || 3001);
+  const host = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
   const server = createAuthServer();
   server.on('error', error => { console.error(`Auth server: ${error.message}`); process.exitCode = 1; });
-  server.listen(port, '127.0.0.1', () => console.log(`StudentAI auth: http://127.0.0.1:${port} | Demo: student@demo.com / Student123!`));
+  server.listen(port, host, () => console.log(`StudentAI auth: http://${host}:${port}`));
 }

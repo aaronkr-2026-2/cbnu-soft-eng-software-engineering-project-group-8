@@ -1,0 +1,32 @@
+﻿services:
+  - type: web
+    name: studentai-prediction
+    runtime: python
+    region: singapore
+    plan: free
+    branch: thanh
+    buildCommand: pip install -r backend/requirements-production.txt && python backend/model/train_model.py
+    startCommand: gunicorn --chdir backend/app app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120
+    healthCheckPath: /api/prediction/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+  - type: web
+    name: studentai-web
+    runtime: node
+    region: singapore
+    plan: free
+    branch: thanh
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node backend/web/server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: PREDICTION_URL
+        sync: false
+# Set PREDICTION_URL to the prediction service's actual public HTTPS URL.
+# Optional: set OPENAI_API_KEY on studentai-web to enable AI planning.
+# FRONTEND_ORIGIN defaults to RENDER_EXTERNAL_URL; override for a custom domain.

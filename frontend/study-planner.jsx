@@ -89,7 +89,8 @@ export default function StudyPlanner() {
       <Link to="/" className="home-logo">Student<span>AI</span></Link>
       <nav className="home-nav" aria-label="Main navigation">
         <Link to="/">Home</Link><Link to="/detect">Analysis</Link>
-        <Link to="/study-planner" className="active" aria-current="page">Study Planner</Link><AuthMenu />
+        <Link to="/study-planner" className="active" aria-current="page">Study Planner</Link>
+        <Link to="/grade-goal">Grade Goal</Link><AuthMenu />
       </nav>
     </header>
     <main className="planner-main">

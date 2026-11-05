@@ -135,7 +135,7 @@ Run `npm run test:planner` for validation and HTTP integration tests using mocke
 
 ## Random Forest prediction backend
 
-The Analysis page (`/detect`) now predicts a single profile with **Predict my grade**, and continues to support two-scenario comparison. Both use the same trained Random Forest API. Editing the profile cancels an outstanding single prediction and clears its previous result. This feature runs locally without an OpenAI key or API credits.
+The Analysis page (`/detect`) now predicts a single profile with **Predict my grades**, and continues to support two-scenario comparison. Both use the same trained Random Forest API. Editing the profile cancels an outstanding single prediction and clears its previous result. This feature runs locally without an OpenAI key or API credits.
 
 Initial setup from the repository root (Python 3.10+):
 
@@ -165,14 +165,25 @@ Endpoints:
 A successful response has this shape (illustrative value):
 
 ```json
-{"predicted_grade": 11.43, "model": "RandomForestRegressor", "scale": [0, 20]}
+{"predicted_grades": {"G1": 10.5, "G2": 11.2, "G3": 11.43}, "predicted_grade": 11.43, "model": "RandomForestRegressor", "scale": [0, 20]}
 ```
 
 Validation errors return HTTP 400 with `message` and field-specific `errors`; wrong content type returns 415 and requests over 16 KB return 413. CORS allows localhost frontend origins by default; set the process environment variable `FRONTEND_ORIGIN` for another origin.
 
-The pipeline one-hot encodes categorical features, retains numeric features, and fits a 200-tree Random Forest (`min_samples_leaf=2`, seed 42). G1 and G2 are excluded. A fixed 80/20 split keeps the 130 test records out of training; the saved model is the same model evaluated on that holdout. Model files are ignored by Git and must be generated locally using the pinned requirements.
+The pipeline one-hot encodes categorical features, retains numeric features, and fits a 200-tree Random Forest (`min_samples_leaf=2`, seed 42). G1, G2 and G3 are predicted jointly using native multi-output regression and are all excluded from inputs. The output order is stored with the model and checked by the API. A fixed 80/20 split keeps the 130 test records out of training; the saved model is the same model evaluated on that holdout. Model files are ignored by Git and must be generated locally using the pinned requirements.
 
-Latest run on 649 records: 519 training / 130 test, MAE **2.021**, RMSE **2.767**, R² **0.215**. These holdout results show limited predictive power, not a guarantee of future accuracy or a causal effect of study habits. Full results and feature names are in `backend/model/student_model.metrics.json`.
+Latest run on 649 records: 519 training / 130 test. All grades use the 0–20 scale.
+
+| Target | MAE | RMSE | R² |
+| --- | --- | --- | --- |
+| G1 (first period) | 2.084 | 2.686 | 0.159 |
+| G2 (second period) | 2.018 | 2.742 | 0.165 |
+| G3 (final grade) | 2.023 | 2.778 | 0.209 |
+
+These holdout results show limited predictive power. They are not guarantees of future accuracy or causal effects of study habits. The profile describes students in this dataset, not necessarily information available before each grading period. Full results and feature names are in `backend/model/student_model.metrics.json`.
+
+The Analysis page shows all three estimates. Scenario comparison lets you select G1, G2 or G3. The legacy `predicted_grade` response remains an alias for G3. After retraining, restart `npm run dev:prediction` to load the new artifact. The comparison and cross-validation scripts now evaluate all three outputs; their printed metrics are uniform averages across targets.
+
 
 Validation commands (train first):
 

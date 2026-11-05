@@ -3,15 +3,12 @@
 .home-nav { flex-wrap: wrap; }
 .auth-check, .auth-menu { font-size: 12px; color: var(--muted); }
 .auth-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 310px; }
-.auth-menu button, .demo-account button { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: white; color: var(--accent-ink); font: inherit; cursor: pointer; }
+.auth-menu button { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: white; color: var(--accent-ink); font: inherit; cursor: pointer; }
 .auth-menu p { flex-basis: 100%; color: var(--danger); margin: 0; }
 .login-main { width: 100%; max-width: 1120px; margin: auto; padding: 72px 24px; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 70px; }
 .login-intro h1 { font-size: clamp(28px, 3.5vw, 42px); line-height: 1.4; letter-spacing: -1px; }
 .login-intro h1 span { color: var(--accent-ink); }
 .login-intro > p, .login-card > p { font-size: 14px; color: var(--muted); line-height: 1.8; }
-.demo-account { padding: 24px; margin-top: 28px; border: 1px solid var(--border); background: var(--secondary-soft); border-radius: 14px; font-size: 13px; }
-.demo-account p { line-height: 1.8; color: var(--muted); overflow-wrap: anywhere; }
-.demo-account code { color: var(--ink); font-size: 13px; }
 .login-card { padding: 36px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: 0 18px 60px var(--shadow); }
 .login-card h2 { margin: 0; font-size: 26px; }
 .login-card label { display: block; margin: 22px 0 9px; font-size: 13px; font-weight: 600; }
@@ -27,7 +24,6 @@
 
 .home-header .home-nav .login-link { background: var(--primary); color: var(--on-primary); }
 .home-header .home-nav .login-link:hover { background: var(--primary-hover); color: var(--on-primary); }
-.demo-account { background: var(--secondary); }
 .login-card { border-top: 6px solid var(--primary); }
 .login-submit { background: var(--primary); color: var(--on-primary); }
 .login-submit:hover { background: var(--primary-hover); }

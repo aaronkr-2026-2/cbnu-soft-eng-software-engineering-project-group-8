@@ -33,18 +33,36 @@
     "health",
     "absences"
   ],
-  "excluded_grades": [
+  "excluded_input_grades": [
     "G1",
-    "G2"
+    "G2",
+    "G3"
   ],
-  "target": "G3",
+  "targets": [
+    "G1",
+    "G2",
+    "G3"
+  ],
   "train_rows": 519,
   "test_rows": 130,
   "random_state": 42,
   "sklearn_version": "1.7.2",
   "metrics": {
-    "mae": 2.0208586205461208,
-    "rmse": 2.7665544724965208,
-    "r2": 0.21513058133898755
-  }
+    "G1": {
+      "mae": 2.0840005661005665,
+      "rmse": 2.6863064958644314,
+      "r2": 0.15939826463795048
+    },
+    "G2": {
+      "mae": 2.018431397768897,
+      "rmse": 2.7420317791206537,
+      "r2": 0.16456266507167805
+    },
+    "G3": {
+      "mae": 2.0228873945498944,
+      "rmse": 2.7777118735455324,
+      "r2": 0.20878712309066783
+    }
+  },
+  "evaluation": "Held-out 20% test set; saved model fitted on training set only."
 }

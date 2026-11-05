@@ -127,8 +127,9 @@ export function createPlannerServer({ apiKey = process.env.OPENAI_API_KEY, model
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.PLANNER_PORT || 3002);
+  const port = Number(process.env.PORT || process.env.PLANNER_PORT || 3002);
+  const host = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
   const server = createPlannerServer();
   server.on('error', error => { console.error(`Planner server: ${error.message}`); process.exitCode = 1; });
-  server.listen(port, '127.0.0.1', () => console.log(`StudentAI planner: http://127.0.0.1:${port} | OpenAI ${process.env.OPENAI_API_KEY ? 'configured' : 'not configured'}`));
+  server.listen(port, host, () => console.log(`StudentAI planner: http://${host}:${port} | OpenAI ${process.env.OPENAI_API_KEY ? 'configured' : 'not configured'}`));
 }

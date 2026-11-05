@@ -1,6 +1,8 @@
 """Shared input contract for training and inference; previous grades are excluded."""
 import math
 
+TARGETS = ['G1', 'G2', 'G3']
+
 CATEGORIES = {
     'school': ['GP', 'MS'], 'sex': ['F', 'M'], 'address': ['U', 'R'],
     'famsize': ['LE3', 'GT3'], 'Pstatus': ['T', 'A'],

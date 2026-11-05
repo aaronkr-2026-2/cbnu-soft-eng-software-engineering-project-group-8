@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./detect.css";
 import ScenarioComparison from "./scenario-comparison.jsx";
-import { predictGrade } from "./prediction-api.js";
+import { predictGrades } from "./prediction-api.js";
 
 // Values from the supplied CSV row; asterisks are annotations, not data.
 // G3 = 11 is the reference target and is never included in prediction inputs.
@@ -128,7 +128,7 @@ function Detect() {
     setPredicting(true);
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const grade = await predictGrade(formData, controller.signal);
+      const grade = await predictGrades(formData, controller.signal);
       if (predictionRequest.current === controller) {
         setPrediction(grade);
         requestAnimationFrame(() => resultRef.current?.focus());
@@ -160,6 +160,7 @@ function Detect() {
           <a href="/#about">About</a>
           <Link to="/detect" className="active" aria-current="page">Analysis</Link>
           <Link to="/study-planner">Study Planner</Link>
+          <Link to="/grade-goal">Grade Goal</Link>
           <AuthMenu />
         </nav>
       </header>
@@ -171,7 +172,7 @@ function Detect() {
         <h1>Student data analysis</h1>
 
         <p>
-          Enter 30 features to prepare a prediction of the final grade, G3.
+          Enter 30 features to predict your first-period (G1), second-period (G2) and final (G3) grades.
           The fields are prefilled with the sample data you provided.
         </p>
       </section>
@@ -513,8 +514,8 @@ function Detect() {
 
           <div className="form-section">
             <div className="target-note">
-              <strong>G3</strong>
-              <span>The final grade to predict is on a 0–20 scale. Following the research design, G1 and G2 grades are not used as inputs.</span>
+              <strong>G1 · G2 · G3</strong>
+              <span>All three grades are predicted on a 0–20 scale. G1, G2 and G3 are outputs only and are never used as input features.</span>
             </div>
           </div>
           <div className="form-actions">
@@ -527,7 +528,7 @@ function Detect() {
             </button>
 
             <button type="submit" className="analyse-btn" disabled={predicting}>
-              {predicting ? "Predicting…" : "Predict my grade →"}
+              {predicting ? "Predicting…" : "Predict my grades →"}
             </button>
           </div>
         </form>
@@ -536,9 +537,10 @@ function Detect() {
           {predicting && <p role="status">Analyzing your profile with Random Forest…</p>}
           {predictionError && <p className="prediction-error" role="alert">{predictionError}</p>}
           {prediction !== null && <section className="result-card" aria-labelledby="prediction-title">
-            <span>RANDOM FOREST · FINAL GRADE</span>
-            <h2 id="prediction-title" ref={resultRef} tabIndex={-1}>Your predicted G3: {prediction.toFixed(2)} / 20</h2>
-            <p>Estimated from 30 student features, without G1 or G2. This is a model estimate, not a guaranteed result.</p>
+            <span>RANDOM FOREST · THREE GRADE ESTIMATES</span>
+            <h2 id="prediction-title" ref={resultRef} tabIndex={-1}>Your predicted grades</h2>
+            <div className="scenario-metrics">{[['G1', 'First period'], ['G2', 'Second period'], ['G3', 'Final grade']].map(([name, label]) => <div key={name}><span>{name} · {label}</span><strong>{prediction[name].toFixed(2)}<small> / 20</small></strong></div>)}</div>
+            <p>Estimated together from 30 student features, without any grades as inputs. These are model estimates, not guaranteed results.</p>
             <a className="home-button secondary" href="#scenario-comparison">Explore a different study scenario ↓</a>
           </section>}
         </div>

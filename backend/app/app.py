@@ -12,7 +12,7 @@ from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
-from model.features import FEATURES, validate_student
+from model.features import FEATURES, TARGETS, validate_student
 
 MODEL_PATH = BACKEND_DIR / 'model' / 'student_model.pkl'
 
@@ -27,6 +27,8 @@ def create_app(model_path=MODEL_PATH):
         pipeline = joblib.load(model_path)
         if set(pipeline.feature_names_in_) != set(FEATURES):
             raise ValueError('Model feature schema does not match the API.')
+        if getattr(pipeline, 'grade_targets_', None) != TARGETS:
+            raise ValueError('Retrain the model to predict G1, G2 and G3.')
     except Exception:
         pipeline = None
         app.logger.warning('Prediction model unavailable. Run npm run train:model and restart the API.')
@@ -62,10 +64,11 @@ def create_app(model_path=MODEL_PATH):
         if pipeline is None:
             return jsonify(message='The prediction model is not ready. Train the model and restart the prediction service.'), 503
         try:
-            grade = float(pipeline.predict(pd.DataFrame([data], columns=FEATURES))[0])
-            if not math.isfinite(grade) or not 0 <= grade <= 20:
+            values = pipeline.predict(pd.DataFrame([data], columns=FEATURES))[0]
+            if len(values) != len(TARGETS) or any(not math.isfinite(float(value)) or not 0 <= value <= 20 for value in values):
                 raise ValueError('Invalid prediction')
-            return jsonify(predicted_grade=round(grade, 2), model='RandomForestRegressor', scale=[0, 20])
+            grades = {name: round(float(value), 2) for name, value in zip(TARGETS, values)}
+            return jsonify(predicted_grades=grades, predicted_grade=grades['G3'], model='RandomForestRegressor', scale=[0, 20])
         except Exception:
             app.logger.exception('Prediction failed')
             return jsonify(message='Could not predict this profile. Please try again.'), 500

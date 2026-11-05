@@ -8,7 +8,7 @@ import joblib
 import pandas as pd
 
 from app import create_app, MODEL_PATH
-from model.features import FEATURES
+from model.features import FEATURES, TARGETS
 
 
 class PredictionTests(unittest.TestCase):
@@ -29,9 +29,12 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/prediction/health').json['status'], 'ready')
         response = self.client.post('/api/prediction/predict', json=self.student)
         self.assertEqual(response.status_code, 200)
-        expected = round(float(self.model.predict(pd.DataFrame([self.student], columns=FEATURES))[0]), 2)
-        self.assertEqual(response.json['predicted_grade'], expected)
-        self.assertTrue(0 <= expected <= 20)
+        expected = dict(zip(TARGETS, map(lambda value: round(float(value), 2), self.model.predict(pd.DataFrame([self.student], columns=FEATURES))[0])))
+        self.assertEqual(response.json['predicted_grades'], expected)
+        self.assertEqual(response.json['predicted_grade'], expected['G3'])
+        self.assertTrue(all(0 <= value <= 20 for value in expected.values()))
+        self.assertEqual(self.model.grade_targets_, TARGETS)
+        self.assertNotIn('G3', self.model.feature_names_in_)
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         self.assertNotIn('G1', self.model.feature_names_in_)
         self.assertNotIn('G2', self.model.feature_names_in_)
@@ -40,8 +43,9 @@ class PredictionTests(unittest.TestCase):
         scenario = {**self.student, 'studytime': 4, 'absences': 0}
         response = self.client.post('/predict', json=scenario)
         self.assertEqual(response.status_code, 200)
-        expected = round(float(self.model.predict(pd.DataFrame([scenario], columns=FEATURES))[0]), 2)
-        self.assertEqual(response.json['predicted_grade'], expected)
+        expected = dict(zip(TARGETS, map(lambda value: round(float(value), 2), self.model.predict(pd.DataFrame([scenario], columns=FEATURES))[0])))
+        self.assertEqual(response.json['predicted_grades'], expected)
+        self.assertEqual(response.json['predicted_grade'], expected['G3'])
 
     def test_missing_and_unknown_fields(self):
         missing = dict(self.student)
@@ -77,6 +81,16 @@ class PredictionTests(unittest.TestCase):
             response = client.post('/predict', json=self.student)
             self.assertEqual(response.status_code, 503)
             self.assertIn('not ready', response.json['message'])
+
+    def test_wrong_target_order_requires_retraining(self):
+        model = joblib.load(MODEL_PATH)
+        model.grade_targets_ = ['G3', 'G2', 'G1']
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'incompatible.pkl'
+            joblib.dump(model, path)
+            client = create_app(path).test_client()
+            self.assertEqual(client.get('/health').status_code, 503)
+            self.assertEqual(client.post('/predict', json=self.student).status_code, 503)
 
     def test_cors_restricts_external_origins(self):
         allowed = self.client.get('/health', headers={'Origin': 'http://localhost:5173'})

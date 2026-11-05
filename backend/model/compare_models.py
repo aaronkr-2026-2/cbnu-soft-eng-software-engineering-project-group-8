@@ -1,3 +1,5 @@
+from pathlib import Path
+from sklearn.multioutput import MultiOutputRegressor
 import pandas as pd
 
 from sklearn.model_selection import train_test_split
@@ -12,14 +14,14 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
 # 1. Load the dataset
-data_path = "../../data/student-por.csv"
+data_path = Path(__file__).resolve().parents[2] / "data" / "student-por.csv"
 df = pd.read_csv(data_path, sep=";")
 
 
 # 2. Select features and target
-# G1 and G2 are excluded because they are previous grades.
+# All three grades are targets only; no grades are used as features.
 X = df.drop(columns=["G1", "G2", "G3"])
-y = df["G3"]
+y = df[["G1", "G2", "G3"]]
 
 
 # 3. Identify categorical and numerical columns
@@ -60,13 +62,14 @@ models = {
         n_estimators=100,
         random_state=42
     ),
-    "Gradient Boosting": GradientBoostingRegressor(
+    "Gradient Boosting": MultiOutputRegressor(GradientBoostingRegressor(
         n_estimators=100,
         random_state=42
-    )
+    ))
 }
 
 
+# Metrics below are uniform averages across G1, G2 and G3.
 # 7. Train and evaluate each model
 for name, model in models.items():
 
