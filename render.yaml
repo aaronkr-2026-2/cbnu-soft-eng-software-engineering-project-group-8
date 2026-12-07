@@ -28,5 +28,4 @@
       - key: PREDICTION_URL
         sync: false
 # Set PREDICTION_URL to the prediction service's actual public HTTPS URL.
-# Optional: set OPENAI_API_KEY on studentai-web to enable AI planning.
 # FRONTEND_ORIGIN defaults to RENDER_EXTERNAL_URL; override for a custom domain.

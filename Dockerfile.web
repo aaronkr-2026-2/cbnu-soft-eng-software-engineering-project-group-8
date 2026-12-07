@@ -1,0 +1,22 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
+COPY index.html vite.config.js ./
+COPY src ./src
+COPY frontend ./frontend
+COPY public ./public
+RUN npm run build
+
+FROM node:24-bookworm-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+COPY backend/web ./backend/web
+COPY backend/auth ./backend/auth
+COPY backend/db ./backend/db
+USER node
+EXPOSE 3000
+CMD ["node", "backend/web/server.mjs"]

@@ -159,7 +159,8 @@ function Detect() {
           <Link to="/">Home</Link>
           <a href="/#about">About</a>
           <Link to="/detect" className="active" aria-current="page">Analysis</Link>
-          <Link to="/study-planner">Study Planner</Link>
+
+          <Link to="/study-sprint">Study Sprint</Link>
           <Link to="/grade-goal">Grade Goal</Link>
           <AuthMenu />
         </nav>

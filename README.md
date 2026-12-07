@@ -2,6 +2,14 @@
 
 Run all setup, development and test commands from the repository root.
 
+## Run with Docker Compose
+
+Start Docker Desktop, then run `docker compose up --build -d --wait` and open
+http://localhost:3000. Compose runs Web, Prediction and MongoDB; no local `.env`,
+Node.js or Python installation is required. See [Docker instructions](deployment/DOCKER.md)
+for persistence, troubleshooting and the distinction between this local HTTP demo
+and a public deployment. Study Planner and its AI provider integration have been removed.
+
 ## Overview
 
 A web-based AI system that predicts student final grades using machine learning. The project will later extend the centralized model into a Federated Learning system to explore privacy-preserving distributed training.
@@ -24,11 +32,11 @@ To build a practical student performance prediction system that can use distribu
 - **Grid chart and result summary:** Compare two predicted grades on a fixed 0–20 bar chart, with numeric scores and their difference. Results are labeled as model simulations, not guaranteed improvements.
 - **Prediction API integration:** Frontend calls the Flask `POST /predict` endpoint and reads `predicted_grade`. Existing Python scripts train and save a Random Forest pipeline with preprocessing.
 - **Prediction request feedback:** Loading, empty, and error states; response validation; a 20-second comparison timeout; cancellation and clearing of stale results when inputs change.
-- **Demo login and logout:** Navigation login button, email/password form, sample-account autofill, password visibility toggle, user greeting, and logout.
-- **Node.js authentication API:** Login, session lookup, and logout endpoints backed by in-memory demo data, hashed password verification, expiring HttpOnly cookies, and login rate limiting. Sessions survive page reloads and clear on backend restart.
+- **Registration, login and logout:** Account creation, email/password form, password visibility toggle, user greeting, and logout.
+- **Node.js authentication API:** Registration, login, session lookup, and logout endpoints backed by MongoDB accounts, salted scrypt password hashes, expiring HttpOnly cookies, and rate limiting. Sessions survive page reloads and clear on backend restart.
 - **Automated API checks:** Tests for prediction response handling and authentication flows, plus ESLint and a Vite production build command.
 
-**Runtime requirements:** Real grade predictions require the Flask service, its Python dependencies, and `backend/model/student_model.pkl`. The trained model and dataset are not included in this checkout. Demo authentication requires the Node.js auth server and the frontend development proxy; it does not require a database. Setup instructions appear below.
+**Runtime requirements:** Real grade predictions require the Flask service, its Python dependencies, and `backend/model/student_model.pkl`. The trained model and dataset are not included in this checkout. Authentication requires MongoDB, the Node.js auth server and the frontend development proxy. Setup instructions appear below.
 
 **Planned features:** Database persistence, registration and role-based access, Federated Learning experiments, centralized-versus-federated evaluation, and cloud deployment are not implemented. See the roadmap for research milestones.
 
@@ -38,7 +46,7 @@ To build a practical student performance prediction system that can use distribu
 
 * **Frontend:** React, Vite, React Router, JavaScript, HTML, CSS
 * **Prediction backend:** Python, Flask
-* **Authentication backend:** Node.js built-in HTTP server with in-memory demo sessions
+* **Authentication backend:** Node.js built-in HTTP server with MongoDB accounts and in-memory sessions
 * **ML:** Scikit-learn, Pandas, NumPy
 * **Model:** Random Forest Regressor
 * **Tools:** VS Code, Git, GitHub
@@ -79,7 +87,7 @@ Client 3 ─┘
 * [x] Flask API
 * [x] Responsive React frontend and project overview
 * [x] What-if scenario comparison and grid chart
-* [x] Node.js demo authentication and session handling
+* [x] MongoDB registration, authentication and session handling
 * [x] Authentication API and prediction-client tests
 * [ ] Database
 * [ ] Federated Learning
@@ -110,32 +118,9 @@ The Random Forest API uses `data/student-por.csv` and a locally generated model 
 
 The frontend defaults to `/api/prediction`, which Vite proxies to `http://127.0.0.1:5000`. An optional `VITE_API_BASE_URL` overrides this base URL; restart Vite after changing it. Static production deployments need a same-origin `/api/prediction` reverse proxy or an explicit API base URL and allowed CORS origin.
 
-## Study Planner (OpenAI API)
-
-Visit `/study-planner` or choose **Study Planner** in the navigation. Enter a subject, weekly goal, optional weak topics, level, start date, and available minutes for each of seven days. Use 0 for a rest day or 10–180 minutes for a study day. The page shows daily tasks, completion progress, and a text download. Progress is held only while the page is open; download the plan to keep it.
-
-**Preview a sample plan** works without an API key and is explicitly labeled as a static, non-AI example. Real generation requires the separate planner service and an OpenAI API key with API billing/access enabled.
-
-From the repository root, copy `.env.example` to `.env` and set `OPENAI_API_KEY` locally. `.env` is ignored by Git. Do not put keys in JSX or any `VITE_*` variable. `OPENAI_MODEL` defaults to `gpt-5-mini` and can be changed to a Responses API model supporting the supplied strict JSON schema.
-
-Use Node.js 22.9+ (or Node.js 24 LTS) for the `--env-file-if-exists` launcher. Start these commands in separate terminals:
-
-```sh
-npm run dev:planner
-npm run dev
-```
-
-Run `npm run dev:auth` separately if you also want the existing demo login. The planner works independently of login and Random Forest; it does not require the Python model or dataset. Restart the planner after changing `.env`.
-
-The planner listens on `127.0.0.1:3002`, with Vite proxying `POST /api/study-planner`. It calls `https://api.openai.com/v1/responses` server-side with `store: false` and structured JSON output. Only study preferences are forwarded. The server checks seven ordered days, rest days, task structure, and daily time budgets before returning a plan. Missing configuration, refusals, timeouts, rate limits and invalid outputs produce explicit errors; no fake plan is substituted.
-
-This is a local development integration with five requests per minute per address and at most two concurrent AI requests. Before public deployment, add user authentication and per-user usage budgets, and configure an HTTPS same-origin reverse proxy plus `FRONTEND_ORIGIN`. The Vite development proxy is not included in static production builds. API calls incur OpenAI usage charges.
-
-Run `npm run test:planner` for validation and HTTP integration tests using mocked OpenAI responses; these make no paid API calls. Official references: [Responses quickstart](https://developers.openai.com/api/docs/quickstart) and [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
-
 ## Random Forest prediction backend
 
-The Analysis page (`/detect`) now predicts a single profile with **Predict my grades**, and continues to support two-scenario comparison. Both use the same trained Random Forest API. Editing the profile cancels an outstanding single prediction and clears its previous result. This feature runs locally without an OpenAI key or API credits.
+The Analysis page (`/detect`) now predicts a single profile with **Predict my grades**, and continues to support two-scenario comparison. Both use the same trained Random Forest API. Editing the profile cancels an outstanding single prediction and clears its previous result. This feature runs locally.
 
 Initial setup from the repository root (Python 3.10+):
 
@@ -193,3 +178,20 @@ npm run test:prediction-client
 npm run build
 npm run lint
 ```
+
+## MongoDB accounts
+
+To start the frontend, authentication API, and Python prediction API together, run `npm run dev:all` from the repository root (or `npm.cmd run dev:all` if PowerShell blocks `npm.ps1`). Logs are labeled `web`, `auth` and `prediction`. Press `Ctrl+C` to stop the group; if a process exits, the others are stopped too. Stop any separately running development servers first to avoid port conflicts. MongoDB must already be running. Python dependencies and the trained prediction model still require the setup described above. Individual `dev:*` commands remain available.
+
+Set `MONGODB_URI` and `MONGODB_DB` in the root `.env` (see `.env.example`). Never prefix these settings with `VITE_` or commit credentials. Start MongoDB, then run `npm run dev:auth` and `npm run dev` in separate terminals. On `/login`, select **Create account**. Successful registration signs you in automatically; demo credentials are no longer built in.
+
+The auth server connects before listening and creates a unique index on `users.email`. Registration requires a name (1?100 characters), a valid email (up to 254 characters), and a password (8?128 characters). Emails are trimmed and lowercased; passwords use asynchronous scrypt with a random per-user salt. Responses expose only user ID, name and email.
+
+- `POST /api/auth/register`: JSON `{ "name": "Student", "email": "you@example.com", "password": "your-password" }`; returns 201, or 409 for duplicate email.
+- `POST /api/auth/login`: email and password; returns 200, or 401 for incorrect credentials.
+- `GET /api/auth/me`: current session, or 401.
+- `POST /api/auth/logout`: invalidates the current session.
+
+Accounts persist in MongoDB. Sessions remain in memory for eight hours and are cleared when the backend restarts; use one Node instance. Study Sprint history still uses browser localStorage.
+
+Run `npm run test:auth` for isolated HTTP tests and `node --test backend/web/server.test.mjs` for the combined web server. To verify the configured MongoDB, run `node --env-file=.env --test backend/auth/mongo.test.mjs`; it creates and removes only a uniquely named test collection.

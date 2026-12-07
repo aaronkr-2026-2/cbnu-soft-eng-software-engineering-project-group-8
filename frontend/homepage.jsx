@@ -34,7 +34,6 @@ const features = [
   { icon: "%", label: "SET A CLEAR TARGET", title: "What score do you need?", description: "Add your grades and assessment weights to find the score you need on remaining work. Explore achievable goals with a simple calculation.", link: "/grade-goal", action: "Calculate my grade goal" },
   { icon: "↗", label: "KNOW YOUR STARTING POINT", title: "See the bigger picture.", description: "Explore a final-grade estimate based on your study habits and background. A starting point for reflection, not a label.", link: "/detect", action: "Explore my performance" },
   { icon: "⇄", label: "EXPLORE THE POSSIBILITIES", title: "What could you change?", description: "Compare different study times and attendance patterns side by side. Bring new questions to your next conversation with a teacher.", link: "/detect#scenario-comparison", action: "Compare study scenarios" },
-  { icon: "✓", label: "MAKE TIME FOR YOUR GOALS", title: "Give your week direction.", description: "Turn a subject and a goal into a seven-day plan, with practice, review and room to rest. Start with the time you have.", link: "/study-planner", action: "Build my study plan" },
 ];
 
 export default function Homepage() {
@@ -45,7 +44,8 @@ export default function Homepage() {
         <Link to="/" className="active" aria-current="page">Home</Link>
         <a href="#about">About</a>
         <Link to="/detect">Analysis</Link>
-        <Link to="/study-planner">Study Planner</Link>
+
+        <Link to="/study-sprint">Study Sprint</Link>
         <Link to="/grade-goal">Grade Goal</Link>
         <AuthMenu />
       </nav>
@@ -55,9 +55,9 @@ export default function Homepage() {
         <div className="hero-content">
           <span className="home-badge">YOUR LEARNING, A LITTLE CLEARER</span>
           <h1>Big goals.<br /><span>Small steps.<br />Your next chapter.</span></h1>
-          <p>Meet StudentAI: a space to understand your learning, explore possibilities and create a study week that works for you.</p>
+          <p>Meet StudentAI: a space to understand your learning, explore possibilities and build focused study habits.</p>
           <div className="hero-actions">
-            <Link to="/study-planner" className="home-button primary">Plan my week <span aria-hidden="true">↗</span></Link>
+            <Link to="/study-sprint" className="home-button primary">Start a focus session <span aria-hidden="true">↗</span></Link>
             <Link to="/detect" className="home-button secondary">Explore my performance</Link>
           </div>
           <p className="hero-note">A clearer starting point. A practical next step. At your pace.</p>
@@ -74,6 +74,6 @@ export default function Homepage() {
       </section>
       <ProjectOverview />
     </main>
-    <footer className="home-footer"><Link to="/" className="footer-brand">StudentAI</Link><p>A little clarity. A plan of your own.</p><Link to="/study-planner">Start your next chapter →</Link></footer>
+    <footer className="home-footer"><Link to="/" className="footer-brand">StudentAI</Link><p>A little clarity. A moment to focus.</p><Link to="/study-sprint">Start your next chapter →</Link></footer>
   </div>;
 }

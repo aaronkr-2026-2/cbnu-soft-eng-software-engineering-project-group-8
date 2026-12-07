@@ -5,6 +5,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createWebServer } from './server.mjs';
+import { createTestStore } from '../auth/test-store.mjs';
 
 async function listen(server, t) {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -12,7 +13,7 @@ async function listen(server, t) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-test('production server: SPA, assets, auth sessions, planner and prediction proxy', async t => {
+test('production server: SPA, assets, auth sessions, prediction proxy', async t => {
   const dist = await mkdtemp(join(tmpdir(), 'studentai-web-'));
   t.after(() => rm(dist, { recursive: true, force: true }));
   await writeFile(join(dist, 'index.html'), '<html>StudentAI</html>');
@@ -23,8 +24,8 @@ test('production server: SPA, assets, auth sessions, planner and prediction prox
     res.writeHead(201, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ path: req.url, method: req.method, body, cookie: req.headers.cookie ?? null }));
   }), t);
-  const base = await listen(createWebServer({ dist, predictionUrl, plannerOptions: { apiKey: '' } }), t);
-  for (const path of ['/', '/detect', '/grade-goal', '/study-planner']) {
+  const base = await listen(createWebServer({ dist, predictionUrl, userStore: await createTestStore() }), t);
+  for (const path of ['/', '/detect', '/grade-goal', '/study-sprint']) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200);
     assert.equal(await response.text(), '<html>StudentAI</html>');
@@ -37,7 +38,7 @@ test('production server: SPA, assets, auth sessions, planner and prediction prox
   assert.equal((await fetch(base + '/api/auth/me', { headers: { cookie } })).status, 200);
   assert.equal((await fetch(base + '/api/auth/logout', { method: 'POST', headers: { cookie } })).status, 200);
   assert.equal((await fetch(base + '/api/auth/me', { headers: { cookie } })).status, 401);
-  assert.equal((await fetch(base + '/api/study-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 503);
+  assert.equal((await fetch(base + '/api/study-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 404);
   const response = await fetch(base + '/api/prediction/predict?test=1', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: '{"age":18}' });
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { path: '/api/prediction/predict?test=1', method: 'POST', body: '{"age":18}', cookie: null });

@@ -66,7 +66,7 @@ export default function GradeGoal() {
     <header className="home-header">
       <Link to="/" className="home-logo">Student<span>AI</span></Link>
       <nav className="home-nav" aria-label="Main navigation">
-        <Link to="/">Home</Link><Link to="/detect">Analysis</Link><Link to="/study-planner">Study Planner</Link>
+        <Link to="/">Home</Link><Link to="/detect">Analysis</Link><Link to="/study-sprint">Study Sprint</Link>
         <Link to="/grade-goal" className="active" aria-current="page">Grade Goal</Link><AuthMenu />
       </nav>
     </header>
@@ -120,7 +120,7 @@ export default function GradeGoal() {
               <p className="grade-result-note">“Already contributed” is the weighted contribution to your final grade, not the average of graded assessments.</p>
             </>}
           </div>
-          <div className="grade-explainer"><h3>Calculated, not predicted.</h3><p>This tool uses your scores and weights only. It does not use AI or send your grades to a server.</p><details><summary>See the calculation</summary><p>Earned contribution = sum of each known score × its weight ÷ 100.</p><p>Required remaining average = (target − earned contribution) ÷ (remaining weight ÷ 100).</p><p>Required scores are rounded up to two decimals. Course-specific rules such as minimum exam scores, dropped assessments, bonus points and rounding policies are not included.</p></details><Link to="/study-planner" className="home-button secondary">Turn your goal into a plan →</Link></div>
+          <div className="grade-explainer"><h3>Calculated, not predicted.</h3><p>This tool uses your scores and weights only. It does not use AI or send your grades to a server.</p><details><summary>See the calculation</summary><p>Earned contribution = sum of each known score × its weight ÷ 100.</p><p>Required remaining average = (target − earned contribution) ÷ (remaining weight ÷ 100).</p><p>Required scores are rounded up to two decimals. Course-specific rules such as minimum exam scores, dropped assessments, bonus points and rounding policies are not included.</p></details><Link to="/study-sprint" className="home-button secondary">Start working toward your goal →</Link></div>
         </aside>
       </div>
     </main>

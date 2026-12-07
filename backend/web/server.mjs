@@ -4,14 +4,13 @@ import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createAuthServer } from '../auth/server.mjs';
-import { createPlannerServer } from '../planner/server.mjs';
+import { connectUserStore } from '../auth/users.mjs';
 
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
-export function createWebServer({ dist = fileURLToPath(new URL('../../dist', import.meta.url)), predictionUrl = process.env.PREDICTION_URL, plannerOptions } = {}) {
+export function createWebServer({ dist = fileURLToPath(new URL('../../dist', import.meta.url)), predictionUrl = process.env.PREDICTION_URL, userStore } = {}) {
   const root = resolve(dist);
-  const auth = createAuthServer();
-  const planner = createPlannerServer(plannerOptions);
+  const auth = createAuthServer({ userStore });
   return http.createServer(async (req, res) => {
     const send = (status, message) => {
       if (res.destroyed || res.writableEnded) return;
@@ -24,7 +23,6 @@ export function createWebServer({ dist = fileURLToPath(new URL('../../dist', imp
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       if (pathname === '/health') return send(200, 'ready');
       if (pathname.startsWith('/api/auth/')) return auth.emit('request', req, res);
-      if (pathname === '/api/study-planner') return planner.emit('request', req, res);
       if (pathname.startsWith('/api/prediction/')) {
         if (!predictionUrl) return send(503, 'Prediction service is not configured.');
         const target = new URL(predictionUrl);
@@ -72,6 +70,6 @@ export function createWebServer({ dist = fileURLToPath(new URL('../../dist', imp
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.FRONTEND_ORIGIN && process.env.RENDER_EXTERNAL_URL) process.env.FRONTEND_ORIGIN = process.env.RENDER_EXTERNAL_URL;
-  const server = createWebServer();
+  const server = createWebServer({ userStore: await connectUserStore() });
   server.listen(Number(process.env.PORT || 3000), '0.0.0.0', () => console.log('StudentAI web server ready'));
 }
