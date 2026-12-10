@@ -50,3 +50,16 @@ test('unconfigured prediction service returns JSON instead of the SPA', async t 
   assert.equal(response.status, 503);
   assert.match((await response.json()).message, /not configured/);
 });
+
+test('website stays available when MongoDB-backed accounts are not configured', async t => {
+  const dist = await mkdtemp(join(tmpdir(), 'studentai-web-no-db-'));
+  t.after(() => rm(dist, { recursive: true, force: true }));
+  await writeFile(join(dist, 'index.html'), '<html>StudentAI</html>');
+  const base = await listen(createWebServer({ dist }), t);
+  const page = await fetch(base + '/study-sprint');
+  assert.equal(page.status, 200);
+  assert.equal(await page.text(), '<html>StudentAI</html>');
+  const response = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Student', email: 'student@example.com', password: 'safe-password-123' }) });
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).message, /cơ sở dữ liệu/);
+});
