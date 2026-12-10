@@ -1,0 +1,24 @@
+SLIDE 12 — Docker & Kubernetes
+Docker packages and runs our application. Kubernetes manages the running instances, replaces missing Pods and supports configured autoscaling.
+
+SLIDE 13 — Application to StudentAI
+Compose runs the full application: web, Prediction and MongoDB. Our local Kubernetes demo focuses on the gateway and Prediction, with KEDA and HPA for scaling.
+
+SLIDE 14 — Scenario 1: automatic recovery
+If the only Prediction Pod disappears, users may temporarily lose access to predictions. Kubernetes maintains one desired replica, so it creates a replacement. During the demo, watch a different Pod name become Ready without manually creating it.
+
+SLIDE 15 — Scenario 2: controlled request burst
+We send ten virtual requests close together. Each Prediction instance is deliberately limited to two concurrent requests and a ten-second delay. These are demonstration settings, not real production capacity.
+
+SLIDE 16 — Case 1: direct Prediction
+Requests go directly to one Docker container. When both slots are occupied, additional requests receive 429. The exact number of successes depends on arrival timing.
+
+SLIDE 17 — Case 2: gateway with fixed capacity
+The gateway waits and retries explicit busy responses. More requests can finish, but later requests wait because there is still only one Prediction instance.
+
+SLIDE 18 — Case 3: gateway with Kubernetes
+The gateway reports unfinished work. KEDA supplies that metric to HPA, which adjusts Prediction replicas. Ten unfinished requests suggest five Pods at two per Pod, but sampling and startup take time. The configured range is one to ten Pods.
+
+SLIDE 19 — Compare the outcomes
+Direct requests can be rejected. The gateway lets busy requests wait. Autoscaling can reduce that waiting by adding ready workers. Compare actual completion times and Pod counts; do not expect an exact result every run.
+

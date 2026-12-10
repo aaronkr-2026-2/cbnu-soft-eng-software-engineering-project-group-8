@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prediction
+  labels:
+    app: prediction
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: prediction
+  template:
+    metadata:
+      labels:
+        app: prediction
+    spec:
+      containers:
+        - name: prediction
+          # Build this tag and load it into the cluster before deploying.
+          image: studentai-prediction:demo-v1
+          imagePullPolicy: IfNotPresent
+          command: ["gunicorn"]
+
+          args:
+            - "--chdir"
+            - "backend/app"
+            - "app:app"
+            - "--bind"
+            - "0.0.0.0:5000"
+            - "--workers"
+            - "1"
+            - "--threads"
+            - "8"
+            - "--timeout"
+            - "120"
+          env:
+            - name: PREDICTION_DEMO
+              value: "true"
+            - name: DEMO_DELAY_SECONDS
+              value: "10"
+            - name: DEMO_MAX_CONCURRENT
+              value: "2"
+          ports:
+            - name: http
+              containerPort: 5000
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /api/prediction/health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/prediction/health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

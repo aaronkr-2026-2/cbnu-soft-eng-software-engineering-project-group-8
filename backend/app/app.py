@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 import sys
 
+from threading import BoundedSemaphore
+from time import sleep
+
 import joblib
 import pandas as pd
 from flask import Flask, jsonify, request
@@ -20,6 +23,14 @@ MODEL_PATH = BACKEND_DIR / 'model' / 'student_model.pkl'
 def create_app(model_path=MODEL_PATH):
     app = Flask(__name__)
     app.config['MAX_CONTENT_LENGTH'] = 16 * 1024
+    demo_enabled = os.environ.get('PREDICTION_DEMO', 'false').lower() == 'true'
+    demo_delay = float(os.environ.get('DEMO_DELAY_SECONDS', '10'))
+    demo_capacity = int(os.environ.get('DEMO_MAX_CONCURRENT', '2'))
+
+    if demo_delay < 0 or demo_capacity < 1:
+        raise ValueError('Demo delay must be non-negative and capacity must be positive.')
+
+    demo_slots = BoundedSemaphore(demo_capacity)
     CORS(app, origins=[os.environ.get('FRONTEND_ORIGIN', 'http://localhost:5173'), 'http://127.0.0.1:5173'])
     pipeline = None
     try:
@@ -63,7 +74,25 @@ def create_app(model_path=MODEL_PATH):
             return jsonify(message='Please check the student profile.', errors=errors), 400
         if pipeline is None:
             return jsonify(message='The prediction model is not ready. Train the model and restart the prediction service.'), 503
+        
+        acquired = False
+
+        if demo_enabled:
+            acquired = demo_slots.acquire(blocking=False)
+
+            if not acquired:
+                response = jsonify(
+                    message='Demo capacity reached. Retry later.',
+                    code='DEMO_BUSY',
+                )
+                response.status_code = 429
+                response.headers['Retry-After'] = '1'
+                return response
+
         try:
+            if demo_enabled:
+                sleep(demo_delay)
+
             values = pipeline.predict(pd.DataFrame([data], columns=FEATURES))[0]
             if len(values) != len(TARGETS) or any(not math.isfinite(float(value)) or not 0 <= value <= 20 for value in values):
                 raise ValueError('Invalid prediction')
@@ -72,6 +101,10 @@ def create_app(model_path=MODEL_PATH):
         except Exception:
             app.logger.exception('Prediction failed')
             return jsonify(message='Could not predict this profile. Please try again.'), 500
+        
+        finally:
+            if acquired:
+                demo_slots.release()
 
     return app
 
@@ -79,3 +112,4 @@ def create_app(model_path=MODEL_PATH):
 app = create_app()
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=int(os.environ.get('PREDICTION_PORT', '5000')), debug=False)
+

@@ -15,8 +15,17 @@ not on every container restart. Rebuild after changing code or training data.
 The web container serves the built React application and authentication API,
 and proxies prediction requests to the Python/Gunicorn container. MongoDB and
 Prediction are accessible only inside the Compose network; only Web is published
-on the host loopback interface. Use the exact browser address above so the origin
+on host port 3000 across network interfaces. Use the configured browser address so the origin
 matches authentication settings. Study Planner and its AI providers were removed.
+
+To share with another computer on the same network, run `ipconfig` and find the
+IPv4 address of the active Ethernet or Wi-Fi adapter with a default gateway.
+Set `DOCKER_FRONTEND_ORIGIN=http://<host-ipv4>:3000` in the root `.env`, then run
+`docker compose up -d --wait`. Both users should open that exact address, including
+on the Docker host, so login and registration pass the origin check.
+If Windows Firewall blocks the connection, allow inbound TCP port 3000 for the
+trusted local network. Network isolation can also prevent access between devices.
+Docker does not automatically provide an Internet-accessible URL.
 
 ```powershell
 docker compose ps
@@ -37,8 +46,9 @@ This Compose configuration is for a local HTTP demo. It explicitly overrides
 serves the production Vite build and does not run a development/watch server.
 The Web image defaults to production when used separately. Public deployment needs
 HTTPS, `NODE_ENV=production`, the correct `FRONTEND_ORIGIN`, and secured database access.
-Local `.env` values are not passed into these containers, and `.env` files are
-excluded from image build contexts.
+Only `DOCKER_FRONTEND_ORIGIN` from the local `.env` is used by this Compose file
+to configure the browser origin; other local `.env` values are not passed into
+these containers. `.env` files are excluded from image build contexts.
 
 If port 3000 is occupied, stop the conflicting process or change both the host port
 in `ports` and `FRONTEND_ORIGIN` together (leave container `PORT` at 3000).

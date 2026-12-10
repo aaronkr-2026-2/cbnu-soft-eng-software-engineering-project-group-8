@@ -1,0 +1,79 @@
+SLIDE 01 — StudentAI
+Today we connect the development of StudentAI with its operation: how it predicts grades, recovers from a missing instance, and responds to increased demand.
+
+SLIDE 02 — Build it. Then keep it running.
+First we explain what the application does and how it was built. Then we explore operational behavior under a missing Pod and a burst of requests.
+
+SLIDE 03 — Earlier insight for students
+The goal is earlier, more actionable insight. The estimate is a support tool and does not guarantee academic improvement.
+
+SLIDE 04 — 649 records. 30 input features.
+The current input contract uses thirty features. Previous grades are not inputs. The current model returns G1, G2 and G3 estimates; the original reported evaluation focuses on G3.
+
+SLIDE 05 — From data to a reusable prediction service
+We preprocess the data, train and evaluate a Random Forest, and save its pipeline. Flask loads that model to serve requests without training again for every user.
+
+SLIDE 06 — Many trees contribute to one estimate
+Each tree contributes a prediction; the forest aggregates their outputs. This illustration simplifies the model to explain its mechanism.
+
+SLIDE 07 — Useful signal, with room to improve
+The mean absolute error is around two grade points. The reported R-squared is approximately 0.215, so model performance remains a limitation. Operational scaling does not improve prediction accuracy.
+
+SLIDE 08 — A web experience, backed by separate services
+The web service connects the browser to Flask Prediction and MongoDB authentication storage. Study Planner is no longer part of this project.
+
+SLIDE 09 — Enter. Predict. Compare.
+We demonstrate the real application separately. This illustration represents the workflow rather than a screenshot or measured result.
+
+SLIDE 10 — Improve the model. Strengthen the service.
+More data and better evaluation can improve the model. Explainability can help users interpret predictions. Stronger authentication and operational resilience improve the application around the model.
+
+SLIDE 11 — What happens after the app works?
+We shift from development to operations. The two demonstrations focus on recovering Prediction and handling more requests than one instance can process at once.
+
+SLIDE 12 — Package the application once
+Docker reduces differences between developer environments by packaging the application and its dependencies. Compatible host resources and hardware are still required.
+
+SLIDE 13 — Manage the running instances
+Kubernetes reconciles desired state with actual state. It replaces missing managed Pods. Autoscaling needs a configured signal and policy; in this demo we use KEDA and HPA.
+
+SLIDE 14 — Compose runs the app. Kubernetes runs the demo.
+Compose runs web, Prediction and MongoDB. The Kubernetes demo runs the gateway and Prediction Pods, with KEDA supporting HPA. Both environments run locally; the cluster has one node.
+
+SLIDE 15 — The only Prediction Pod disappears
+We simulate a missing instance by deleting a Pod. With no controller to restore a removed instance, manual recovery is needed. The Kubernetes comparison shows automatic replacement, not guaranteed uninterrupted service.
+
+SLIDE 16 — Restore the desired state automatically
+During the demo we fix the desired replica count at one, remove the current Pod, and observe a new name become ready. The Deployment and ReplicaSet controller restore the desired state. A single replica can still have a brief outage.
+
+SLIDE 17 — Watch the replacement, not just the status
+Show one ready Prediction Pod, remove it, and observe a new Pod appear. Explain the new name and readiness transition. This demonstrates recovery from Pod deletion, not from a failed physical machine.
+
+SLIDE 18 — Ten requests arrive. One instance is not enough.
+Ten virtual requests are sent close together with the same payload. They are not exactly simultaneous. Each instance has two simulated processing slots and a ten-second artificial delay. These are demonstration settings, not measured real capacity.
+
+SLIDE 19 — Busy requests are rejected
+The requests go directly to one Docker Prediction container. If both slots are occupied, a new request receives 429. Some requests succeed with 200. Exact counts depend on arrival timing; do not promise a fixed two-versus-eight split.
+
+SLIDE 20 — Wait and retry—but capacity stays fixed
+The gateway improves completion for this small burst by waiting and retrying DEMO_BUSY responses. It does not add prediction capacity. Ten requests may need approximately five ten-second rounds plus overhead, provided the gateway deadline is not exceeded.
+
+SLIDE 21 — Add workers when unfinished work grows
+The gateway forwards traffic through the Prediction Service to ready Pods. Separately, KEDA supplies pending-request metrics to HPA, which adjusts the Deployment. Five Pods illustrate the target if ten requests remain unfinished at sampling time; creation is not instant.
+
+SLIDE 22 — Count unfinished requests—not open browsers
+If ten requests remain pending when measured, ten divided by two suggests five Pods. Actual behavior depends on sampling, completed requests, startup and available resources. Our configuration permits one to ten Pods and applies a scale-down stabilization window.
+
+SLIDE 23 — Three paths. Three user experiences.
+The gateway benefit is shown by comparing direct requests with the gateway. The additional autoscaling benefit is shown by comparing the gateway with fixed capacity against the gateway with scalable capacity. Measure results rather than assuming exact times.
+
+SLIDE 24 — Reliability is more than getting a result
+Docker makes the runtime repeatable. Kubernetes restores missing managed Pods. The gateway lets busy requests wait, and KEDA with HPA can add capacity. This local, single-node setup is a teaching demonstration rather than a highly available production system.
+
+SLIDE 25 — Thank you.
+Questions?
+We can return to the student application, Pod recovery or the three request paths to discuss the behavior in detail.
+
+SLIDE 26 — What the demonstration establishes
+The gateway uses in-memory waiting, a one-hundred-request limit and a sixty-second deadline. Pod replacement is not zero downtime. A single-node demo does not demonstrate recovery from loss of the host. The source links support the tool concepts.
+

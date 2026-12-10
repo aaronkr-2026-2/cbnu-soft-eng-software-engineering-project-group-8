@@ -1,0 +1,38 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: prediction-autoscaler
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: prediction
+
+  minReplicaCount: 1
+
+  # Giới hạn bảo vệ tài nguyên của máy demo, có thể điều chỉnh.
+  maxReplicaCount: 10
+
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - type: Pods
+              value: 4
+              periodSeconds: 15
+        scaleDown:
+          stabilizationWindowSeconds: 60
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 15
+
+  triggers:
+    - type: metrics-api
+      metricType: AverageValue
+      metadata:
+        url: "http://prediction-gateway.default.svc.cluster.local:5003/metrics"
+        format: "json"
+        valueLocation: "pending"
+        targetValue: "2"
